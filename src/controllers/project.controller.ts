@@ -1,5 +1,10 @@
 import { Request, Response } from 'express';
-import { getProjects, getProjectByIdService } from '../services/project.service';
+import { CreateProjectDto } from '../dto/create-project.dto';
+import {
+  getProjects,
+  getProjectByIdService,
+  createProjectService,
+} from '../services/project.service';
 
 export const getAllProjects = (req: Request, res: Response) => {
   const projects = getProjects();
@@ -24,3 +29,17 @@ export const getProjectById = (req: Request, res: Response) => {
 
   res.status(200).json(project);
 };
+
+const createProject = (req: Request<{}, {}, CreateProjectDto>, res: Response) => {
+  const { name, description } = req.body;
+
+  if (!name || !description) {
+    return res.status(400).json({ message: 'Name and description are required' });
+  }
+
+  const project = createProjectService({ name, description });
+
+  res.status(201).json(project);
+};
+
+export { createProject };
